@@ -1,5 +1,5 @@
-function [x_cam, x_cam_points] = function_find_charuco_grids(pathname, filename,file_ext, maxWorkers)
-% % 
+function [x_cam, x_cam_points] = function_find_charuco_grids(pathname, filename,file_ext, maxWorkers,num_cols_ChArUco,num_rows_ChArUco,checkerSize,markerSize)
+% % % 
 % save temp_charuco
 % moo=1
 % return
@@ -7,7 +7,8 @@ function [x_cam, x_cam_points] = function_find_charuco_grids(pathname, filename,
 % clear
 % close all
 % load temp_charuco
-
+% % filename='Camera_1.cihx';
+% % return
 % 
 % Parse video file
 
@@ -24,11 +25,11 @@ f_start = 1;
 
 % --- ChArUco PARAMETERS ---
 % patternDims = [9 10]; 
-patternDims = [14 14]; 
+patternDims = [num_rows_ChArUco num_cols_ChArUco]; 
 
 family = "DICT_5X5_1000";
-checkerSize = 100; 
-markerSize = 75;   
+% checkerSize = 100; 
+% markerSize = 75;   
 
 % Number of internal corners for a 9x10 square board is 8x9 = 72 corners
 num_corners = (patternDims(1) - 1) * (patternDims(2) - 1);
@@ -45,7 +46,7 @@ x_cam_points = NaN(1, num_im);
 
 warning off;
 
-% for f = f_start
+% for f = f_start:num_im
 parfor (f = f_start:num_im, maxWorkers)
 
     if strcmp(file_ext,'.cihx')
@@ -58,8 +59,6 @@ parfor (f = f_start:num_im, maxWorkers)
         im = uint8(double(im) / 16);
     end
     im = im(:, :, 1); 
-
-    im=255-im;
     
     % Initialize default empty array for this frame
     frame_pts = NaN(2, num_corners);
@@ -73,6 +72,12 @@ parfor (f = f_start:num_im, maxWorkers)
     
     imagePoints = detectCharucoBoardPoints(im, patternDims, family, checkerSize, markerSize);
 
+    % sum(~isnan(imagePoints(:,1)))
+    % 
+    % imagesc2(im); hold on;
+    % plot(imagePoints(:,1),imagePoints(:,2),'.g','markersize',20); axis image
+    % return
+    
     if ~isempty(imagePoints)
             
         % Find the row indices of successfully detected points
@@ -88,12 +93,12 @@ parfor (f = f_start:num_im, maxWorkers)
             % Count how many points exist in each unique physical column (X)
             unique_X = unique(detected_world_X);
             pts_per_col = arrayfun(@(val) sum(detected_world_X == val), unique_X);
-            valid_cols = sum(pts_per_col >= 3);
+            valid_cols = sum(pts_per_col >= 2);
             
             % Count how many points exist in each unique physical row (Y)
             unique_Y = unique(detected_world_Y);
             pts_per_row = arrayfun(@(val) sum(detected_world_Y == val), unique_Y);
-            valid_rows = sum(pts_per_row >= 3);
+            valid_rows = sum(pts_per_row >= 2);
             
             % RULE 2 & 3: At least 3 columns must have 3+ points, AND 3 rows must have 3+ points
             if valid_cols >= 3 && valid_rows >= 3

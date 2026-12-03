@@ -4,7 +4,7 @@ function [om, T,x_cam1, removed, residuals_MSE, residuals_MaxSE]=init_extrinsic_
 % clear
 % close all
 % load temp_init_extrinsic
-% clc
+% % clc
 
 %%% Computes the extrinsic parameters for all the active calibration images 
 
@@ -86,7 +86,7 @@ for f = 1:length(x_cam1)
             end
         end
     
-        if sum(RR>10)>10 || sum(~isnan(x_cam1{f}(1,:)))<30
+        if sum(RR>10)>10 || sum(~isnan(x_cam1{f}(1,:)))<9
             
             x_cam1{f}=NaN(size(x_cam1{f}));
         
